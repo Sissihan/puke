@@ -1,0 +1,9 @@
+{
+  "name": "puke",
+  "version": "1.0.0",
+  "description": "拱猪四人扑克牌游戏，支持单机 AI 与联机房间",
+  "private": true,
+  "scripts": {
+    "server": "node server/server.cjs"
+  }
+}

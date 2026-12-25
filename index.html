@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>拱猪 - 四人扑克牌游戏</title>
+  <link rel="stylesheet" href="styles.css?v=20261225b">
+</head>
+<body>
+  <div id="app">
+    <!-- 主菜单 -->
+    <div id="screen-menu" class="screen active">
+      <div class="title-area">
+        <h1 class="game-title">拱猪</h1>
+        <p class="subtitle">经典四人扑克 · 含拱双猪模式</p>
+      </div>
+      <div class="character-display-area" id="character-display-area">
+        <div class="current-character" id="current-character-display">
+          <div class="current-avatar" id="current-avatar-box">
+            <span class="no-avatar-text">未选择</span>
+          </div>
+          <div class="current-character-info">
+            <span class="current-character-name" id="current-character-name">点击选择角色</span>
+            <span class="current-character-stats" id="current-character-stats"></span>
+          </div>
+        </div>
+        <button class="btn btn-small btn-secondary" id="btn-select-character">选择/更换角色</button>
+      </div>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" id="btn-single">单机对战（AI）</button>
+        <button class="btn btn-primary" id="btn-online">联机对战</button>
+        <button class="btn btn-secondary" id="btn-settings">游戏设置</button>
+      </div>
+      <footer class="menu-footer">版本 1.0.0 · 拱猪游戏软件</footer>
+    </div>
+
+    <!-- 角色选择 -->
+    <div id="screen-character-select" class="screen">
+      <div class="char-select-header">
+        <h2>选择角色形象</h2>
+        <button class="btn btn-small" id="btn-char-back">返回</button>
+      </div>
+      <div class="char-select-body">
+        <!-- 已注册角色列表 -->
+        <div class="registered-section">
+          <h3>已注册角色</h3>
+          <div id="registered-chars-list" class="registered-chars-list"></div>
+          <button class="btn btn-secondary" id="btn-register-new">注册新角色</button>
+        </div>
+        <!-- 角色注册区域 -->
+        <div id="character-register-area" class="character-register-area" style="display:none">
+          <h3>注册新角色</h3>
+          <div class="register-form">
+            <label class="register-name-label">角色名称：
+              <input type="text" id="char-name-input" placeholder="输入角色名称" maxlength="8">
+            </label>
+            <div class="avatar-upload-area">
+              <span>或上传自定义形象：</span>
+              <input type="file" id="char-avatar-upload" accept="image/*" style="display:none">
+              <button class="btn btn-small btn-secondary" id="btn-upload-avatar">上传图片</button>
+              <span id="upload-preview-text"></span>
+            </div>
+          </div>
+          <div class="avatar-section">
+            <p class="avatar-section-title">从40种预设形象中选择：</p>
+            <div class="avatar-grid" id="avatar-grid"></div>
+          </div>
+          <div class="register-actions">
+            <button class="btn btn-primary" id="btn-confirm-register">确认注册</button>
+            <button class="btn btn-secondary" id="btn-cancel-register">取消</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 联机大厅 -->
+    <div id="screen-lobby" class="screen">
+      <div class="lobby-header">
+        <h2>游戏大厅</h2>
+        <button class="btn btn-small" id="btn-lobby-back">返回</button>
+      </div>
+      <div class="lobby-body">
+        <div class="lobby-panel">
+          <h3>快速匹配</h3>
+          <button class="btn btn-primary" id="btn-quick-match">积分匹配</button>
+          <button class="btn btn-secondary" id="btn-create-room">创建房间</button>
+        </div>
+        <div class="lobby-panel">
+          <h3>房间列表</h3>
+          <div id="room-list"></div>
+        </div>
+        <div class="lobby-panel">
+          <h3>加入房间</h3>
+          <input type="text" id="room-id-input" placeholder="输入房间号">
+          <button class="btn btn-secondary" id="btn-join-room">加入</button>
+        </div>
+      </div>
+      <div id="connection-status" class="status-bar">未连接</div>
+    </div>
+
+    <!-- 房间等待 -->
+    <div id="screen-room" class="screen">
+      <div class="room-header">
+        <h2 id="room-name">房间</h2>
+        <span id="room-id-display"></span>
+      </div>
+      <div id="room-players" class="room-players"></div>
+      <div class="room-actions">
+        <button class="btn btn-primary" id="btn-ready">准备</button>
+        <button class="btn btn-secondary" id="btn-room-back">离开房间</button>
+      </div>
+    </div>
+
+    <!-- 设置 -->
+    <div id="screen-settings" class="screen">
+      <h2>游戏设置</h2>
+      <div class="settings-form">
+        <label>
+          牌堆模式
+          <select id="setting-deck">
+            <option value="SINGLE">单副牌（52张）</option>
+            <option value="DOUBLE">双副牌·拱双猪（104张）</option>
+          </select>
+        </label>
+        <label>
+          <input type="checkbox" id="setting-hidden-sell"> 允许暗卖
+        </label>
+        <label>
+          <input type="checkbox" id="setting-clockwise"> 顺时针出牌
+        </label>
+        <label>
+          <input type="checkbox" id="setting-fun-punishment" checked> 趣味惩罚
+        </label>
+        <label>
+          惩罚力度
+          <select id="setting-severity">
+            <option value="LIGHT">轻度</option>
+            <option value="MEDIUM" selected>中度</option>
+            <option value="HEAVY">重度</option>
+          </select>
+        </label>
+      </div>
+      <button class="btn btn-primary" id="btn-settings-save">保存并返回</button>
+    </div>
+
+    <!-- 游戏桌面 -->
+    <div id="screen-game" class="screen">
+      <div class="game-hud">
+        <span id="game-phase-label">卖牌阶段</span>
+        <span id="game-mode-label"></span>
+        <span id="game-count-label" class="hud-game-count">第 0 局</span>
+        <div class="hud-right">
+          <button class="btn btn-small" id="btn-toggle-stats">收牌详情</button>
+          <button class="btn btn-small" id="btn-game-menu">菜单</button>
+        </div>
+      </div>
+
+      <div id="alliance-banner" class="alliance-banner" style="display:none"></div>
+
+      <!-- 卖牌信息展示区（左上角） -->
+      <div id="sell-area" class="sell-area">
+        <div id="sell-status" class="sell-status"></div>
+      </div>
+
+      <!-- 出牌记录展示区（右上角） -->
+      <div id="play-history-panel" class="play-history-panel" style="display:none">
+        <div class="play-history-header">
+          <span class="play-history-title">出牌记录</span>
+          <span id="play-history-trick-num" class="play-history-trick-num">第 1 轮</span>
+        </div>
+        <div id="play-history-content" class="play-history-content"></div>
+      </div>
+
+      <div class="table">
+        <!-- 上方玩家（北） -->
+        <div class="player-seat seat-top" data-seat="2">
+          <div class="player-info-top">
+            <div class="player-avatar" id="avatar-2"></div>
+            <div class="player-info-text">
+              <span class="player-name" id="name-2">玩家3</span>
+              <span class="player-score-group">
+                <span class="player-round-score" id="round-score-2">局:0</span>
+                <span class="player-cum-score" id="cum-score-2">累:0</span>
+              </span>
+            </div>
+          </div>
+          <div class="player-cards-back" id="hand-2"></div>
+        </div>
+
+        <!-- 左侧玩家（东）- 信息在牌左侧 -->
+        <div class="player-seat seat-left" data-seat="1">
+          <div class="player-info-left">
+            <div class="player-avatar" id="avatar-1"></div>
+            <div class="player-info-text">
+              <span class="player-name" id="name-1">玩家2</span>
+              <span class="player-score-group">
+                <span class="player-round-score" id="round-score-1">局:0</span>
+                <span class="player-cum-score" id="cum-score-1">累:0</span>
+              </span>
+            </div>
+          </div>
+          <div class="player-cards-back" id="hand-1"></div>
+        </div>
+
+        <!-- 右侧玩家（西）- 信息在牌右侧 -->
+        <div class="player-seat seat-right" data-seat="3">
+          <div class="player-cards-back" id="hand-3"></div>
+          <div class="player-info-right">
+            <div class="player-avatar" id="avatar-3"></div>
+            <div class="player-info-text">
+              <span class="player-name" id="name-3">玩家4</span>
+              <span class="player-score-group">
+                <span class="player-round-score" id="round-score-3">局:0</span>
+                <span class="player-cum-score" id="cum-score-3">累:0</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中央出牌区 -->
+        <div class="center-area">
+          <div id="last-trick-result" class="last-trick-result" style="display:none"></div>
+          <div id="trick-area" class="trick-area"></div>
+        </div>
+
+        <!-- 下方玩家（南/自己）- 信息在最下方 -->
+        <div class="player-seat seat-bottom" data-seat="0">
+          <div class="player-hand" id="hand-0"></div>
+          <div class="player-info-bottom">
+            <div class="player-avatar player-avatar-self" id="avatar-0"></div>
+            <div class="player-info-text">
+              <span class="player-name" id="name-0">我</span>
+              <span class="player-score-group">
+                <span class="player-round-score" id="round-score-0">局:0</span>
+                <span class="player-cum-score" id="cum-score-0">累:0</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 玩家收牌统计面板 -->
+      <div id="player-stats-panel" class="player-stats-panel" style="display:none">
+        <div class="stats-header">
+          <h3>收牌详情</h3>
+          <button class="btn btn-small" id="btn-close-stats">关闭</button>
+        </div>
+        <div id="player-stats-content" class="stats-content"></div>
+      </div>
+
+      <div class="game-actions">
+        <!-- 卖牌阶段操作区（动态生成） -->
+        <div id="sell-phase-actions" class="sell-phase-actions" style="display:none"></div>
+        <button class="btn btn-primary" id="btn-finish-sell" style="display:none">完成卖牌</button>
+        <button class="btn btn-primary" id="btn-start-play" style="display:none">开始出牌</button>
+        <button class="btn btn-secondary" id="btn-report" style="display:none">举报异常出牌</button>
+      </div>
+
+      <!-- 卖牌确认弹窗 -->
+      <div id="sell-confirm-modal" class="modal" style="display:none">
+        <div class="modal-content sell-confirm-content">
+          <h3 id="sell-confirm-title">确认卖牌</h3>
+          <div id="sell-confirm-card-display" class="sell-confirm-card"></div>
+          <p id="sell-confirm-desc">请选择卖牌方式：</p>
+          <div class="sell-confirm-buttons">
+            <button class="btn btn-primary" id="btn-sell-open">明卖（亮牌）</button>
+            <button class="btn btn-secondary" id="btn-sell-hidden">暗卖</button>
+            <button class="btn btn-secondary" id="btn-sell-cancel">取消</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 游戏结束弹窗 -->
+      <div id="game-over-modal" class="modal" style="display:none">
+        <div class="modal-content">
+          <h2 id="game-over-title">游戏结束</h2>
+          <p id="game-over-reason"></p>
+          <div id="final-scores"></div>
+          <div id="punishment-area" class="punishment-area"></div>
+          <button class="btn btn-primary" id="btn-play-again">再来一局</button>
+          <button class="btn btn-secondary" id="btn-back-menu">返回主菜单</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="dist/bundle.js?v=20261225b"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => GongZhu.init());
+  </script>
+</body>
+</html>
